@@ -9,9 +9,12 @@ const Token = Schema.Struct({ token: Schema.NonEmptyString, machine: Schema.NonE
 type Token = typeof Token.Type;
 type SkillSyncSystem = ConnectorSystem<readonly [typeof skillFiles], Token>;
 
-const Path = Schema.String.check(Schema.isPattern(
-  /^(?![A-Za-z]:)(?!.*[\u0000\\])(?=.{1,512}$)(?:(?!\.{1,2}(?:\/|$))[^/]+\/)*(?!\.{1,2}$)[^/]+$/u,
-));
+const Path = Schema.String.check(Schema.makeFilter((path) => (
+  path.length > 0 && path.length <= 512
+  && !path.includes("\\") && !path.includes("\0")
+  && !/^[A-Za-z]:/.test(path)
+  && path.split("/").every((part) => part !== "" && part !== "." && part !== "..")
+)));
 const FilePage = Schema.Struct({
   cursor: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
   files: Schema.Array(Schema.Struct({ path: Path, hash: Schema.NullOr(Hash) })).check(Schema.isMaxLength(500)),

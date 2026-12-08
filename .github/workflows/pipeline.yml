@@ -44,15 +44,6 @@ jobs:
           bun install
           printf '%s\n' '#!/bin/sh' 'exec bun "$GITHUB_WORKSPACE/.provider/src/entrypoints/jive-connector-skill-files.ts" "$@"' > node_modules/.bin/jive-connector-skill-files
           chmod +x node_modules/.bin/jive-connector-skill-files
-      - name: Generate the initial component API
-        run: |
-          if [ ! -f src/component/_generated/component.ts ]; then
-            bun run codegen
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: component-api
-          path: src/component/_generated
-          if-no-files-found: error
+      - run: bun run jive:cicd:get-config
       - run: bun run jive:cicd:build
       - run: bun run jive:cicd:audit
