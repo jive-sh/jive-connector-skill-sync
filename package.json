@@ -7,7 +7,7 @@
   "scripts": {
     "jive:cicd:get-config": "jive-connector-skill-files cicd get-config",
     "jive:cicd:build": "jive-connector-skill-files cicd build",
-    "jive:cicd:audit": "jive-connector-skill-files cicd audit && bun test",
+    "jive:cicd:audit": "jive-connector-skill-files cicd audit && bun test test",
     "jive:cicd:deploy:plan": "jive-connector-skill-files cicd deploy-plan",
     "jive:cicd:upload-artifacts": "jive-connector-skill-files cicd upload-artifacts",
     "jive:cicd:deploy": "jive-connector-skill-files cicd deploy",

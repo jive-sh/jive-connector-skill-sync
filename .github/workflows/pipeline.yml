@@ -38,12 +38,19 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run jive:cicd:build
-      - name: Install the connector with the branch build
+      - name: Build, audit and test against the branch provider
         run: |
-          bun -e 'const file = Bun.file("package.json"); const pkg = await file.json(); pkg.dependencies["jive-abstract-connector-skill-files"] = "file:" + process.cwd() + "/.provider/dist/base"; await Bun.write(file, JSON.stringify(pkg, null, 2) + "\n");'
+          (cd .provider/dist/base && bun pm pack --filename "$RUNNER_TEMP/skill-files-provider.tgz")
+          bun -e 'Bun.serve({hostname: "127.0.0.1", port: 43841, fetch: () => new Response(Bun.file(process.argv[1]))});' "$RUNNER_TEMP/skill-files-provider.tgz" &
+          provider_pid=$!
+          echo "Provider fixture server PID $provider_pid"
+          trap 'kill "$provider_pid"' EXIT
+          export SKILL_FILES_PROVIDER_TARBALL=http://127.0.0.1:43841/skill-files-provider.tgz
+          curl --fail --silent --show-error --retry 3 --retry-connrefused "$SKILL_FILES_PROVIDER_TARBALL" --output /dev/null
+          bun -e 'const file = Bun.file("package.json"); const pkg = await file.json(); pkg.dependencies["jive-abstract-connector-skill-files"] = process.env.SKILL_FILES_PROVIDER_TARBALL; await Bun.write(file, JSON.stringify(pkg, null, 2) + "\n");'
           bun install
           printf '%s\n' '#!/bin/sh' 'exec bun "$GITHUB_WORKSPACE/.provider/src/entrypoints/jive-connector-skill-files.ts" "$@"' > node_modules/.bin/jive-connector-skill-files
           chmod +x node_modules/.bin/jive-connector-skill-files
-      - run: bun run jive:cicd:get-config
-      - run: bun run jive:cicd:build
-      - run: bun run jive:cicd:audit
+          bun run jive:cicd:get-config
+          bun run jive:cicd:build
+          bun run jive:cicd:audit
