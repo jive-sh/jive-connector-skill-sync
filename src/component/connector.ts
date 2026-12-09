@@ -1,5 +1,5 @@
 import { defineConnector } from "jive-abstract-connector";
-import { skillFiles } from "jive-abstract-connector-skill-files";
+import { skillFiles } from "jive-abstract-resource-provider-skill-files";
 import { system } from "./system";
 
 /** The system's code is in system.ts; the functions are in connection.ts and one file per resource type. */

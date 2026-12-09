@@ -1,18 +1,18 @@
 {
   "$schema": "./package.schema.json",
-  "name": "jive-connector-skill-files-skill-sync",
+  "name": "jive-connector-skill-sync",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "jive:cicd:get-config": "jive-connector-skill-files cicd get-config",
-    "jive:cicd:build": "jive-connector-skill-files cicd build",
-    "jive:cicd:audit": "jive-connector-skill-files cicd audit && bun test test",
-    "jive:cicd:deploy:plan": "jive-connector-skill-files cicd deploy-plan",
-    "jive:cicd:upload-artifacts": "jive-connector-skill-files cicd upload-artifacts",
-    "jive:cicd:deploy": "jive-connector-skill-files cicd deploy",
-    "codegen": "jive-connector-skill-files codegen",
-    "dev": "jive-connector-skill-files dev"
+    "jive:cicd:get-config": "jive-connector cicd get-config",
+    "jive:cicd:build": "jive-connector cicd build",
+    "jive:cicd:audit": "jive-connector cicd audit && bun test test",
+    "jive:cicd:deploy:plan": "jive-connector cicd deploy-plan",
+    "jive:cicd:upload-artifacts": "jive-connector cicd upload-artifacts",
+    "jive:cicd:deploy": "jive-connector cicd deploy",
+    "codegen": "jive-connector codegen",
+    "dev": "jive-connector dev"
   },
   "peerDependencies": {
     "convex": "^1.48.0"
@@ -42,10 +42,10 @@
       ]
     }
   },
-  "description": "Skill-sync’s synced skill library behind the Jive connector gate.",
+  "description": "The Jive connector for skill-sync: it implements the skill-files resource provider, so a workflow reads and conditionally writes the synced skill library through the connector gate with one skill-sync device token.",
   "dependencies": {
     "effect": "4.1.7",
-    "jive-abstract-connector": "0.9.0",
-    "jive-abstract-connector-skill-files": "0.1.0"
+    "jive-abstract-connector": "0.10.0",
+    "jive-abstract-resource-provider-skill-files": "0.1.0"
   }
 }

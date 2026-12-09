@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { makeFunctionReference } from "convex/server";
 import { convexTest } from "convex-test";
 import { seal } from "jive-abstract-connector";
+import { credentialFor, libraryResource } from "../src/component/credential";
 import schema from "../src/component/schema";
 
 const modules = {
@@ -72,9 +73,31 @@ test("the gate reads and writes the synced library with the sealed credential an
       reach: ["synced"],
       refreshable: false,
       expiresAt: null,
+      resources: [libraryResource],
     });
     const { connection } = stored;
     expect(connection).toBeString();
+    const requested = [libraryResource];
+    const offers = await app.query(makeFunctionReference<"query">("connection:offers"), {});
+    expect(offers).toEqual([{
+      ...libraryResource, label: expect.any(String), description: expect.any(String), permissions: ["read", "write"],
+    }]);
+    const request = makeFunctionReference<"query">("connection:request");
+    const plan = credentialFor({ requested });
+    const replacing = { connection, organization: caller.organization };
+    expect(await app.query(request, { requested })).toMatchObject(plan);
+    expect(await app.query(request, { requested, replacing })).toMatchObject(plan);
+    expect(await app.query(request, { requested: [], replacing })).toMatchObject({ status: "refused" });
+    expect(await app.action(makeFunctionReference<"action">("connection:connect"), {
+      organization: caller.organization, reach: ["synced"], blob: JSON.stringify({ token, machine }), requested,
+    })).toEqual({ status: "refused", reason: "connecting failed: skill-sync sign-in is awaiting an organization connection flow" });
+
+    // Simulate a row stored before sign-in selections were recorded.
+    await app.run(async (ctx) => {
+      const row = await ctx.db.query("connections").unique();
+      if (row === null) throw new Error("missing fixture connection");
+      await ctx.db.patch(row._id, { resources: undefined });
+    });
     const allow = (permissions: ReadonlyArray<string>) => app.mutation(makeFunctionReference<"mutation">("connection:allow"), {
       connection,
       organization: caller.organization,

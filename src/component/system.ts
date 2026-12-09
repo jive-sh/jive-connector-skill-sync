@@ -1,6 +1,7 @@
 import { Effect, Schema } from "effect";
 import type { ConnectorSystem, SystemFailure } from "jive-abstract-connector";
-import type { skillFiles } from "jive-abstract-connector-skill-files";
+import type { skillFiles } from "jive-abstract-resource-provider-skill-files";
+import { credentialFor, libraryResource } from "./credential";
 
 const LIBRARY = "synced";
 const MAX_TEXT_BYTES = 512 * 1024;
@@ -92,6 +93,9 @@ const contentOf = (response: Response) => Effect.tryPromise({
 /** Transport for a credential already sealed by the component. Acquisition is a separate sign-in decision. */
 export const system: SkillSyncSystem = {
   system: "skill-sync",
+  credentialFor,
+  // Earlier connectors only used sealed device tokens, which authorize every library route for their own machine.
+  legacyResources: [libraryResource],
   refusals: { signInPending: "skill-sync sign-in is awaiting an organization connection flow" },
   exchange: () => Effect.fail(failure("sign-in is unavailable", "signInPending")),
   refresh: () => Effect.fail(failure("this credential cannot be refreshed")),

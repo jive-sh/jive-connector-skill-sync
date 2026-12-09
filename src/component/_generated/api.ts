@@ -10,6 +10,7 @@
 
 import type * as connection from "../connection.js";
 import type * as connector from "../connector.js";
+import type * as credential from "../credential.js";
 import type * as libraries from "../libraries.js";
 import type * as system from "../system.js";
 
@@ -23,6 +24,7 @@ import { anyApi, componentsGeneric } from "convex/server";
 const fullApi: ApiFromModules<{
   connection: typeof connection;
   connector: typeof connector;
+  credential: typeof credential;
   libraries: typeof libraries;
   system: typeof system;
 }> = anyApi as any;

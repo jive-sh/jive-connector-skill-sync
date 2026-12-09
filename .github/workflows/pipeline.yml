@@ -14,43 +14,8 @@ permissions:
 
 jobs:
   pipeline:
-    if: github.ref_name != 'ci/skill-files'
     uses: jive-sh/jive/.github/workflows/reusable-pipeline.yml@main
     permissions:
       contents: read
       id-token: write
     secrets: inherit
-
-  verify:
-    if: github.ref_name == 'ci/skill-files'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
-        with:
-          repository: jive-sh/jive-abstract-connector-skill-files
-          ref: 1d5adef3880f754b5c3f0f983e8732dccac16644
-          path: .provider
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-      - name: Build the unpublished provider
-        working-directory: .provider
-        run: |
-          bun install --frozen-lockfile
-          bun run jive:cicd:build
-      - name: Build, audit and test against the branch provider
-        run: |
-          (cd .provider/dist/base && bun pm pack --filename "$RUNNER_TEMP/skill-files-provider.tgz")
-          bun -e 'Bun.serve({hostname: "127.0.0.1", port: 43841, fetch: () => new Response(Bun.file(process.argv[1]))});' "$RUNNER_TEMP/skill-files-provider.tgz" &
-          provider_pid=$!
-          echo "Provider fixture server PID $provider_pid"
-          trap 'kill "$provider_pid"' EXIT
-          export SKILL_FILES_PROVIDER_TARBALL=http://127.0.0.1:43841/skill-files-provider.tgz
-          curl --fail --silent --show-error --retry 3 --retry-connrefused "$SKILL_FILES_PROVIDER_TARBALL" --output /dev/null
-          bun -e 'const file = Bun.file("package.json"); const pkg = await file.json(); pkg.dependencies["jive-abstract-connector-skill-files"] = process.env.SKILL_FILES_PROVIDER_TARBALL; await Bun.write(file, JSON.stringify(pkg, null, 2) + "\n");'
-          bun install
-          printf '%s\n' '#!/bin/sh' 'exec bun "$GITHUB_WORKSPACE/.provider/src/entrypoints/jive-connector-skill-files.ts" "$@"' > node_modules/.bin/jive-connector-skill-files
-          chmod +x node_modules/.bin/jive-connector-skill-files
-          bun run jive:cicd:get-config
-          bun run jive:cicd:build
-          bun run jive:cicd:audit
