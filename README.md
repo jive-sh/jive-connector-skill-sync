@@ -24,7 +24,9 @@ export default app;
 ```
 
 The default mount name is `skillFilesSkillSync`. Pass the server's `CONNECTION_KEY` into the component's environment
-to seal and open credentials. The component uses `https://skill-sync.jive.sh` by default.
+to seal and open credentials. The component uses `https://skill-sync.jive.sh` by default. An organization lists the
+connector with its exported identity, `skillSyncIdentity` from `jive-connector-skill-sync`. The identity declares no
+sign-in, because organization sign-in for this connector is pending.
 
 ## Requested resources
 
