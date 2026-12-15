@@ -48,10 +48,13 @@ and revokes that device token when disconnecting.
 
 ## Use the library in a workflow
 
-Bind `skill-files/library` to the `synced` instance. Grant `read` to list skills and files or retrieve file text.
-Grant `write` for conditional edits. Supply the hash returned by a read as `ifHash`, or supply null to create a
-file only when it is absent. The service checks the condition atomically and a stale write returns `conflict` with
-the current hash. Reads and writes transfer UTF-8 text up to 512 KiB.
+When the account owner approves a machine, skill-sync issues a device token for that machine. A workflow declares
+a named `skill-files/library` resource with `read` to list skills and files or retrieve text, `write` for conditional
+edits, or both. The workflow's organization binds that name to the `synced` instance on its own skill-sync connector.
+
+For an edit, supply the hash returned by a read as `ifHash`, or supply null to create a file only when it is absent.
+The service checks the condition atomically and a stale write returns `conflict` with the current hash. Reads and
+writes transfer UTF-8 text up to 512 KiB.
 
 ## Moving from jive-connector-skill-files-skill-sync
 
